@@ -14,7 +14,7 @@ March 15th, 2021
 
 Today I renamed mmruby "PicoRuby" to clarify that it is dedicated to one-chip microcontrollers.
 
-PicoRuby is, once again, an integration of "~~mini~~ pico mruby compiler (~~mmrbc~~ picomrbc)" and "mruby/c virtual machine".
+PicoRuby is, once again, an integration of "~~mini~~ pico mruby compiler (~~mmrbc~~ picorbc)" and "mruby/c virtual machine".
 
 ## Syntax
 
@@ -35,7 +35,7 @@ https://github.com/hasumikin/picoruby/wiki/Proposal-for-the-Grant-Program-2020-o
 
 A summary of reexamination as below:
 
-|Ruby script|mrbc(as of proposal)|mmrbc(as of proposal)|mrbc(tag: 3.0.0)|picomrbc(as of today)|
+|Ruby script|mrbc(as of proposal)|mmrbc(as of proposal)|mrbc(tag: 3.0.0)|picorbc(as of today)|
 |----|----|----|----|----|
 |[hello_world.rb](https://github.com/hasumikin/picoruby/blob/master/test/fixtures/hello_world.rb)|157.8 KiB|11.17 KiB|133.6 KiB|14.63 KiB|
 |[larger_script.rb](https://github.com/hasumikin/picoruby/blob/master/test/fixtures/larger_script.rb)|162.9 KiB|53.20 KiB|135.2 KiB|22.99 KiB|
@@ -44,12 +44,12 @@ From the above,
 
 - mrbc
   - RAM consumption decreased about 15% on `hello_world.rb` and 17% on `larger_script.rb`
-- ~~mmrbc~~ picomrbc
+- ~~mmrbc~~ picorbc
   - Increased 30% on `hello_world.rb`
   - Decreased 56% on `larger_script.rb`
 
 We can say it's a good improvement in mrbc.
-On the other hand, what happened in picomrbc?
+On the other hand, what happened in picorbc?
 
 I have taken three types of measure to reduce RAM consumption.
 
@@ -75,7 +75,7 @@ mmrbc had allocated each struct of linked list structure whenever it came to be 
 However, the size of a pointer which is 4 bytes in 32 bit architecture is not ignorable.
 The sum of pointer size will be about 1 KiB if there are 250 items of linked list in 32 bit architecture.
 
-I refactored my code so that picomrbc allocates a fixed size of array of struct in advance.
+I refactored my code so that picorbc allocates a fixed size of array of struct in advance.
 Each struct doesn't have "pointer member to link" but only "pooled array" has a pointer to `*next` (and/or `*prev`).
 
 This is the reason that the RAM usage of compiling `hello_world.rb` increased from 11.17 KiB to 14.63 KiB due to pooled array which is allocated in advance.
@@ -101,20 +101,20 @@ A combination of this strategy and pooled allocation achieved remarkable decreas
 
 ### Additional examination
 
-As picomrbc now can compile `shell.rb`, a comparison of compiling it also should be illustrated:
+As picorbc now can compile `shell.rb`, a comparison of compiling it also should be illustrated:
 
-|Ruby script|mrbc(tag: 3.0.0)|picomrbc(as of today)|
+|Ruby script|mrbc(tag: 3.0.0)|picorbc(as of today)|
 |----|----|----|
 |shell.rb|177.7 KiB|43.96 KiB|
 
-The footprint of picomrbc is 4x smaller than mrbc in this case.
+The footprint of picorbc is 4x smaller than mrbc in this case.
 
 Note that all the examinations are carried out on 64 bit architecture.
 These values will be much smaller (likely about 30% minus) on 32 bit architecture.
 
 ## Correspondence to mruby3
 
-Because the release date of mruby 3.0.0 was unfortunately late than I expected, I postponed upgrading VM code which picomrbc generates.
+Because the release date of mruby 3.0.0 was unfortunately late than I expected, I postponed upgrading VM code which picorbc generates.
 It should be a part of future work.
 
 ## Future work
@@ -138,7 +138,7 @@ I wish I can give a talk about these topics on RubyKaigi Takeout 2021.
 
 ### More syntax and Test
 
-picomrbc covered enough syntax regarding microcontroller product though, there are still many syntax unimplemented.
+picorbc covered enough syntax regarding microcontroller product though, there are still many syntax unimplemented.
 I'm considering to introduce build option that validates advanced syntax feature in exchange for ROM consumption.
 
 I've written a simple and minimal [testing framework](https://github.com/hasumikin/picoruby/blob/master/test/helper/test.rb) for pico mruby compiler to make it sanity.
