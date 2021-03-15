@@ -152,7 +152,7 @@ BTW, it is always welcome that anyone helps me to write tests.
 Both mruby VM and mruby/c VM accept only VM code whose header section includes `MATZ` as the compiler name.
 I would like to them accept `HASU` as an alternative compiler.
 
-This will be helpful to debug if my compiler has a bug.
+I think this will be helpful for people to debug if my compiler has bugs.
 
 ## Conclusion
 
