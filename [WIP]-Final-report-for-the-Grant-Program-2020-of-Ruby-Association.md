@@ -5,6 +5,8 @@
 - [RAM consumption](#RAM-consumption): Remarkably reduced.
 - [Correspondence to mruby3](#Correspondence-to-mruby3): Postponed it as the release of mruby3 delayed.
 - [Future work](#Future-work): Keyboard firmware, Microcontroller programming platform, More syntax and Test.
+- [A request to mruby and mruby/c](#A-request-to-mruby-and-mrubyc)
+- [Conclusion](#Conclusion)
 
 ## Submit date
 
@@ -144,6 +146,13 @@ I'm considering to introduce build option that validates advanced syntax feature
 I've written a simple and minimal [testing framework](https://github.com/hasumikin/picoruby/blob/master/test/helper/test.rb) for pico mruby compiler to make it sanity.
 There are not enough test cases as of yet, I should write more cases.
 BTW, it is always welcome that anyone helps me to write tests.
+
+## A request to mruby and mruby/c
+
+Both mruby VM and mruby/c VM accept only VM code whose header section includes `MATZ` as the compiler name.
+I would like to them accept `HASU` as an alternative compiler.
+
+This will be helpful to debug if my compiler has a bug.
 
 ## Conclusion
 
