@@ -23,7 +23,7 @@ PicoRuby is, once again, an integration of "~~mini~~ pico mruby compiler (~~mmrb
 [shell.rb](https://github.com/hasumikin/picoruby/blob/master/cli/mmirb_lib/shell.rb) is a demo application program which I showed in [RubyKaigi Takeout 2020](https://rubykaigi.org/2020-takeout/presentations/hasumikin.html#sep04).
 It must have been compiled by mruby-compiler (mrbc) at that time though, pico mruby compiler came to be able to compile it.
 
-mrbc now covers enough syntax to develop IoT products.
+picorbc now covers enough syntax to develop IoT products.
 
 All the commits I merged during the RA Grant development can be seen here:
 
@@ -31,7 +31,7 @@ https://github.com/hasumikin/picoruby/compare/9c776f4...efb4cbe
 
 ## RAM consumption
 
-I compared pmrbc with mrbc regarding RAM consumption in the proposal for the RA Grant:
+I compared picorbc with mrbc regarding RAM consumption in the proposal for the RA Grant:
 
 https://github.com/hasumikin/picoruby/wiki/Proposal-for-the-Grant-Program-2020-of-Ruby-Association#conclusion-so-far
 
@@ -75,13 +75,13 @@ Token data `puts` on memory should be reused as it is until exactly before gener
 
 mmrbc had allocated each struct of linked list structure whenever it came to be necessary.
 However, the size of a pointer which is 4 bytes in 32 bit architecture is not ignorable.
-The sum of pointer size will be about 1 KiB if there are 250 items of linked list in 32 bit architecture.
+The sum of pointer size will be about 1 KiB if there are 250 items of linked list.
 
 I refactored my code so that picorbc allocates a fixed size of array of struct in advance.
 Each struct doesn't have "pointer member to link" but only "pooled array" has a pointer to `*next` (and/or `*prev`).
 
 This is the reason that the RAM usage of compiling `hello_world.rb` increased from 11.17 KiB to 14.63 KiB due to pooled array which is allocated in advance.
-However, we can find a remarkable reusult in compiling `larger_script.rb` which got a benefit from the pooled allocation.
+However, we can find a remarkable result in compiling `larger_script.rb` which got a benefit from the pooled allocation.
 The larger one script be, the more benefit it gets in general.
 
 Besides, we can suppress a fragmentation of memory by introducing pooled allocation.
@@ -90,6 +90,7 @@ It means an efficiency of memory management and a total performance are improved
 ### 3. Discarding objects in loop instead of recursion
 
 Take a look at this graph
+
 https://github.com/hasumikin/picoruby/wiki/Proposal-for-the-Grant-Program-2020-of-Ruby-Association#result-of-mmrbc-1
 
 You can find a spike raising up at the right most of the graph.
@@ -141,7 +142,7 @@ I wish I can give a talk about these topics on RubyKaigi Takeout 2021.
 ### More syntax and Test
 
 picorbc covered enough syntax regarding microcontroller product though, there are still many syntax unimplemented.
-I'm considering to introduce build option that validates advanced syntax feature in exchange for ROM consumption.
+I'm considering to introduce build option that validates advanced syntax feature in exchange for an additional ROM (code size) consumption.
 
 I've written a simple and minimal [testing framework](https://github.com/hasumikin/picoruby/blob/master/test/helper/test.rb) for pico mruby compiler to make it sanity.
 There are not enough test cases as of yet, I should write more cases.
