@@ -8,6 +8,12 @@
 - [A request to mruby and mruby/c](#A-request-to-mruby-and-mrubyc)
 - [Conclusion](#Conclusion)
 
+## Author
+
+Monstarlab https://monstar-lab.com
+
+HASUMI Hitoshi https://github.com/hasumikin
+
 ## Submit date
 
 March 15th, 2021
@@ -53,13 +59,13 @@ From the above,
 We can say it's a good improvement in mrbc.
 On the other hand, what happened in picorbc?
 
-I have taken three types of measure to reduce RAM consumption.
+I have taken three types of measures to reduce RAM consumption.
 
 1. Reusing literal data
 
 2. Pooled allocation
 
-3. Discarding objects in loop instead of recursion
+3. Discarding objects in a loop instead of recursion
 
 But in short, no trick out there.
 
@@ -68,16 +74,16 @@ But in short, no trick out there.
 (This is an insignificant topic in terms of programing technique)
 
 I found many wasteful, duplicated memory allocations of literal data.
-I refactored my code so to keep data common in a compilation cycle as far as I could.
+I refactored my code to keep data common in a compilation cycle as far as I could.
 Token data `puts` on memory should be reused as it is until exactly before generating VM code for example.
 
 ### 2. Pooled allocation
 
 mmrbc had allocated each struct of linked list structure whenever it came to be necessary.
 However, the size of a pointer which is 4 bytes in 32 bit architecture is not ignorable.
-The sum of pointer size will be about 1 KiB if there are 250 items of linked list.
+The sum of pointer size will be about 1 KiB if there are 250 items on the linked list.
 
-I refactored my code so that picorbc allocates a fixed size of array of struct in advance.
+I refactored my code so that picorbc allocates a fixed size of an array of struct in advance.
 Each struct doesn't have "pointer member to link" but only "pooled array" has a pointer to `*next` (and/or `*prev`).
 
 This is the reason that the RAM usage of compiling `hello_world.rb` increased from 11.17 KiB to 14.63 KiB due to pooled array which is allocated in advance.
@@ -85,22 +91,22 @@ However, we can find a remarkable result in compiling `larger_script.rb` which g
 The larger one script be, the more benefit it gets in general.
 
 Besides, we can suppress a fragmentation of memory by introducing pooled allocation.
-It means an efficiency of memory management and a total performance are improved.
+It means the efficiency of memory management and total performance are improved.
 
-### 3. Discarding objects in loop instead of recursion
+### 3. Discarding objects in a loop instead of recursion
 
 Take a look at this graph
 
 https://github.com/hasumikin/picoruby/wiki/Proposal-for-the-Grant-Program-2020-of-Ruby-Association#result-of-mmrbc-1
 
-You can find a spike raising up at the right most of the graph.
+You can find a spike raising at the right most of the graph.
 It apparently happened when "freeing" objects in recursion.
-"Objects" in this context includes linked list and tree structure.
+"Objects" in this context includes a linked list and tree structure.
 An actual `free()` call will be induced at the end of a function call chain if you take a recursive strategy.
 As a result, the function call stack became deep then RAM consumption became big.
 
-I refactored my code to use loop instead of recursion to free objects.
-A combination of this strategy and pooled allocation achieved remarkable decrease of RAM usage as shown above.
+I refactored my code to use a loop instead of recursion to free objects.
+A combination of this strategy and pooled allocation achieved a remarkable decrease in RAM usage as shown above.
 
 ### Additional examination
 
@@ -117,7 +123,7 @@ These values will be much smaller (likely about 30% minus) on 32 bit architectur
 
 ## Correspondence to mruby3
 
-Because the release date of mruby 3.0.0 was unfortunately late than I expected, I postponed upgrading VM code which picorbc generates.
+Because the release date of mruby 3.0.0 was unfortunately late than I expected, I postponed upgrading the VM code which picorbc generates.
 It should be a part of future work.
 
 ## Future work
@@ -132,17 +138,17 @@ You will be able to configure your keymap and add programmable macros and anythi
 
 ### Microcontroller programming platform
 
-Since PicoRuby is an interpreter, one-chip microcontroller can be a friendly programming platform without any troublesome setup.
+Since PicoRuby is an interpreter, a one-chip microcontroller can be a friendly programming platform without any troublesome setup.
 I will create a PicoRuby ecosystem that supports newbies to learn programming.
 
-What's more, thanks to mruby/c's runtime, the programming platform and a keyboard firmware will run at the same time!
+What's more, thanks to mruby/c's runtime, the programming platform and keyboard firmware will run at the same time!
 
 I wish I can give a talk about these topics on RubyKaigi Takeout 2021.
 
 ### More syntax and Test
 
 picorbc covered enough syntax regarding microcontroller product though, there are still many syntax unimplemented.
-I'm considering to introduce build option that validates advanced syntax feature in exchange for an additional ROM (code size) consumption.
+I'm considering introducing a build option that validates advanced syntax features in exchange for an additional ROM (code size) consumption.
 
 I've written a simple and minimal [testing framework](https://github.com/hasumikin/picoruby/blob/master/test/helper/test.rb) for pico mruby compiler to make it sanity.
 There are not enough test cases as of yet, I should write more cases.
@@ -157,9 +163,9 @@ I think this will be helpful for people to debug if my compiler has bugs.
 
 ## Conclusion
 
-By courtesy of Ruby Association Grant, I got a big progress of implementing pico mruby compiler.
-It now covers enough syntax of Ruby while running well on a chip which has small resource like PSoC5LP.
+By courtesy of Ruby Association Grant, I got big progress in implementing pico mruby compiler.
+It now covers enough syntax of Ruby while running well on a chip that has a small resource like PSoC5LP.
 
 I could also have plans of PicoRuby which are possibly able to extend the RubyWorld.
 
-Finally, I would deeply like to thank Matz for help as my mentor.
+Finally, I would deeply like to thank Matz for his help as my mentor.
