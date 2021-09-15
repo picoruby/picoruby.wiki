@@ -8,7 +8,7 @@
 
 ## Brief biography
 
-- A programmer of Monstar Lab
+- A programmer of Monstarlab
 - The author of [https://github.com/picoruby/picoruby](https://github.com/picoruby/picoruby)
 - The author of [https://github.com/picoruby/prk_firmware](https://github.com/picoruby/prk_firmware)
 - Appeared in RubyKaigi Takeout 2021, Takeout 2020, 2019 and 2018, RubyConf 2019, RubyWorld Conference 2018
