@@ -7,4 +7,4 @@ It is supported by Ruby Association Grant.
 - [2020 Grant Accomplishment Report](https://www.ruby.or.jp/en/news/20210517)
 - [2021 Ruby Association Grant selection result](https://www.ruby.or.jp/en/news/20211025)
 
-You can find proposals and reports for the Grant in this wiki.
+You can find proposals and reports for these Grants in this wiki.
