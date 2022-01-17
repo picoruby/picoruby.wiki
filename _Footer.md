@@ -1,0 +1,1 @@
+Copyright © HASUMI Hitoshi. See MIT-LICENSE for further details.
