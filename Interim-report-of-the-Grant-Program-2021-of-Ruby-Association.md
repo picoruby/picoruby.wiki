@@ -139,7 +139,7 @@ Number of snapshots: 54
 - Implementing functionality related to mrbc_context in PicoRuby compiler
 - Making an mrbgem: "mruby-bin-microirb"
 - Finding a good way to integrate mruby-pico-compiler and mruby/c to make `picoruby`
-  - It will be making an mrbgem named "mruby-picoruby"
+  - It will be making an mrbgem named like "mruby-bin-picoruby"
 - Improving PicoRuby compiler so that `mruby/mrblib/*rb` can be compiled
 - Amending the build process of mruby to compile mrblib by picorbc instead of mrbc
   - Adding a rake option to the mruby build system not to make mrbc
