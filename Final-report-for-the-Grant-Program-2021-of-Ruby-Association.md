@@ -30,7 +30,7 @@ PicoRuby's build process looks like this:
 
 Both `libmruby_core.a` and `libmruby.a` don't include objects of mruby.
 
-Because PicoRuby takes advantage of mruby's build system as it is, you can build PicoRuby by putting the code below named `picoruby.rb` in build_config of mruby which checked out 3.0.0 tag then hitting `MRUBY_CONFIG=picoruby rake`.
+Because PicoRuby takes advantage of mruby's build system as it is, you can build PicoRuby by putting the code below named `picoruby.rb` in build_config of mruby where 3.0.0 tag is checked out then hitting `MRUBY_CONFIG=picoruby rake`.
 
 ```ruby
 MRuby::Build.new do |conf|
@@ -97,6 +97,96 @@ MRuby::Build.new do |conf|
 end
 ```
 
-All you need to do is hitting `MRUBY_CONFIG=microruby rake` in the top directory of mruby which checked out 3.0.0 tag.
+In the top directory of mruby where 3.0.0 tag is checked out, `MRUBY_CONFIG=microruby rake` command brings `microruby` binary to you.
 
-At last, 
+During this build process, none of mrbc related source is compiled because picorbc is already able to compile mruby/mrblib/*.rb and also dump their C struct.
+
+### RAM consumption
+
+Let me show you some *massif* as usual.
+
+The config for the `mruby` binary created for comparison looks like this:
+
+```
+MRuby::Build.new do |conf|
+  conf.toolchain
+  conf.gem core: "mruby-bin-mruby"
+  conf.gem core: 'mruby-print'
+end
+```
+
+The result of `valgrind --tool=massif --stacks=yes bin/mruby -e puts "hello world"`:
+
+```
+    KB
+136.1^                                                                      #
+     |                                                                      #
+     |                                                                      #
+     |                                                                      #
+     |                                                                      #
+     |                                                                     @#
+     |                                                                     @#
+     |                                                                     @#
+     |                                                          @::::@:::::@#:
+     |                                                    @@@@:@@::::@:::::@#:
+     |                                   ::@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |                      :@:::@:::::::@:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @@@::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @  ::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @  ::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @  ::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @  ::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @  ::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @  ::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+     |            @  ::::::::@:::@:::::: @:@:::::@:::::@::@@@@:@@::::@:::::@#:
+   0 +----------------------------------------------------------------------->Mi
+     0                                                                   1.160
+```
+
+The result of `valgrind --tool=massif --stacks=yes bin/microruby -e puts "hello world"`:
+
+```
+    KB
+88.05^                                                                     :
+     |                                                              @  :::#:::
+     |                                                       :::::::@:::::#:::
+     |                                                    ::::: ::: @:::::#:::
+     |                                      :@@:@@:@@:@::::: :: ::: @:::::#:::
+     |                                  :::::@ :@@:@ :@::::: :: ::: @:::::#:::
+     |                       :@@:@@:::::::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @@@:::::::::@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+     |            @  :: : :: :@ :@ :: : ::: :@ :@@:@ :@::::: :: ::: @:::::#:::
+   0 +----------------------------------------------------------------------->Mi
+     0                                                                   1.174
+```
+
+If you use the cross-compilation tool-chain of Arm for example, you'll be able to link `libmruby.a` to a binary that compiles Ruby script on running Cortex microcontrollers
+
+
+## Future work
+
+- mrbc_context: it is a structure that stores some status like symbols to take over from the previous compilation of Ruby script. MicroRuby has been introduced picorbc_context structure which is a typedef of mrbc_context though, implementation is not enough yet. Implementing "context" contains difficult problems to make decisions that are points of demarcation between mrb_status and the others. I'm working on that issue carefully now
+- microirb: it will be implemented by taking advantage of picorbc_context
+- Syntax: some syntax which is supposed be implemented like keyword argument has not been implemented yet
+
+## Conclusion
+
+MicroRuby consumes 35% less memory than mruby to execute `puts "hello world"`.
+We are now almost ready to make an mruby application on one-chip microcontrollers that compiles Ruby on the fly just like PRK Firmware does.
+People will be able to make Ruby IoT applications without any tool chain soon.
+
+## Acknowledgements
+
+I would like to thank Matz for his mentorship.
+This project is supported by Ruby Association and Monstarlab.
