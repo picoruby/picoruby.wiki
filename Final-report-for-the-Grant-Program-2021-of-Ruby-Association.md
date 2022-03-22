@@ -107,7 +107,7 @@ Let me show you some *massif* as usual.
 
 The config for the `mruby` binary created for comparison looks like this:
 
-```
+```ruby
 MRuby::Build.new do |conf|
   conf.toolchain
   conf.gem core: "mruby-bin-mruby"
@@ -184,7 +184,7 @@ If you use the cross-compilation tool-chain of Arm for example, you'll be able t
 
 MicroRuby consumes 35% less memory than mruby to execute `puts "hello world"`.
 We are now almost ready to make an mruby application on one-chip microcontrollers that compiles Ruby on the fly just like PRK Firmware does.
-People will be able to make Ruby IoT applications without any tool chain soon.
+People will be able to make Ruby IoT applications without compilation-tool-chain soon.
 
 ## Acknowledgements
 
