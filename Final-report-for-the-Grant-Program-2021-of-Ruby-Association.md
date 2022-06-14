@@ -17,7 +17,7 @@ March 21th, 2022
 
 ## PicoRuby
 
-PicoRuby, an integration of PicoRuby compiler and mruby/c VM, used be built by make.
+PicoRuby, an integration of PicoRuby compiler and mruby/c VM, used to be built by make.
 Now it's built by mruby's build system which is written in Ruby (rake).
 
 PicoRuby's build process looks like this:
