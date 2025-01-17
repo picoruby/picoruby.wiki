@@ -10,7 +10,7 @@ January 17th, 2024
 
 ## Implementation as of today
 
-- https://github.com/picoruby/picoruby/******************
+- https://github.com/picoruby/picoruby/compare/869bf2f51f427fc3bbf109918fa6299fe61ad93f...efb7ed00c9ff929b988c6c8f8c61344102b11efa
 
 ## What we have done
 
