@@ -10,3 +10,4 @@
 
 * [[Proposal for the Grant Program 2024 of Ruby Association]]
   * [[Interim report of the Grant Program 2024 of Ruby Association]]
+  * [[Final report for the Grant Program 2024 of Ruby Association]]
